@@ -6,6 +6,7 @@ import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
 
+import shop.demo.UsersDetailsImpl;
 import shop.demo.entity.User;
 import shop.demo.repositories.UserRepository;
 
@@ -24,7 +25,7 @@ public class UserService implements UserDetailsService {
         User user = userRepository.findUserByUserName(userName).orElseThrow(() -> new UsernameNotFoundException(
                 String.format("Пользователь '%s' не найден!", userName)
         ));
-        return null;
+        return UsersDetailsImpl.build(user);
     }
     
 }
