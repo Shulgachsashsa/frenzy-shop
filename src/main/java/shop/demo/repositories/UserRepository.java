@@ -9,7 +9,7 @@ import shop.demo.entity.User;
 
 @Repository
 public interface UserRepository extends JpaRepository<User, Long> {
-    Optional<User> findUserByUserName(String userName);
-    Boolean existsUserByUserName(String userName);
+    Optional<User> findUserByUsername(String userName);
+    Boolean existsUserByUsername(String userName);
     Boolean existsUserByPhone(String phone);
 }

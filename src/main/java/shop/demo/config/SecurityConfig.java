@@ -1,6 +1,5 @@
-package shop.demo;
+package shop.demo.config;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpStatus;
@@ -17,22 +16,18 @@ import org.springframework.security.web.authentication.HttpStatusEntryPoint;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 import org.springframework.web.cors.CorsConfiguration;
 
-import shop.demo.services.UserService;
+import shop.demo.jwt.TokenFilter;
 
-@Configuration
 @EnableWebSecurity
-public class SecurityConfigurator {
-    private UserService userService;
+@Configuration
+public class SecurityConfig {
     private TokenFilter tokenFilter;
 
-    public SecurityConfigurator() {}
-
-    @Autowired
-    public void setTokenFilter(TokenFilter tokenFilter) {
+    public SecurityConfig(TokenFilter tokenFilter) {
         this.tokenFilter = tokenFilter;
     }
 
-    @Bean
+     @Bean
     public PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();
     }
@@ -42,7 +37,7 @@ public class SecurityConfigurator {
         return authenticationConfiguration.getAuthenticationManager();
     }
 
-     @Bean
+    @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         http
             .csrf(AbstractHttpConfigurer::disable)
@@ -57,8 +52,6 @@ public class SecurityConfigurator {
                     .sessionCreationPolicy(SessionCreationPolicy.STATELESS)
             )
             .authorizeHttpRequests(authorize -> authorize
-                    .requestMatchers("/auth/**").permitAll()
-                    .requestMatchers("/secured/user").fullyAuthenticated()
                     .anyRequest().permitAll()
             )
             .addFilterBefore(tokenFilter, UsernamePasswordAuthenticationFilter.class);

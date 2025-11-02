@@ -9,6 +9,7 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequestMapping("/secured")
 public class MainController {
+    
     @GetMapping("/user")
     public String userAccess(Principal principal) {
         if (principal == null) 

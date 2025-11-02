@@ -1,19 +1,23 @@
 package shop.demo.entity;
 
 import jakarta.persistence.*;
+import lombok.AllArgsConstructor;
 import lombok.Data;
+import lombok.NoArgsConstructor;
 
 @Entity
 @Data
 @Table(name="users")
+@AllArgsConstructor
+@NoArgsConstructor
 public class User {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name="user_id")
     private Long id;
 
-    @Column(name = "user_name", nullable = false, length = 20)
-    private String userName;
+    @Column(name = "username", nullable = false, length = 20)
+    private String username;
 
     @Column(name = "phone", nullable = false, length = 20)
     private String phone;
