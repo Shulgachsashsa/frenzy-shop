@@ -20,6 +20,7 @@ import shop.demo.repositories.UserRepository;
 @Transactional(readOnly = true)
 @AllArgsConstructor
 public class UserService {
+
     
     private UserRepository userRepository;
     private PasswordEncoder encoder;
