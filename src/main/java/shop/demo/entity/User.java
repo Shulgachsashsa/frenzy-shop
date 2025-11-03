@@ -7,7 +7,11 @@ import lombok.NoArgsConstructor;
 
 @Entity
 @Data
-@Table(name="users")
+@Table(name="users", 
+        uniqueConstraints = {
+            @UniqueConstraint(columnNames = "username"),
+            @UniqueConstraint(columnNames = "email")
+       })
 @AllArgsConstructor
 @NoArgsConstructor
 public class User {
@@ -19,13 +23,16 @@ public class User {
     @Column(name = "username", nullable = false, length = 20)
     private String username;
 
-    @Column(name = "phone", nullable = false, length = 20)
-    private String phone;
+    @Column(name = "email", nullable = false, length = 40)
+    private String email;
 
     @Column(name = "password", nullable = false, length = 255)
     private String password;
 
     @Column(name = "role_user", length = 20)
-    private String roleUser = "user";
+    private String roleUser = "USER";
+
+    @Column(name = "enabled", nullable = false)
+    private boolean enabled = false;
 
 }
