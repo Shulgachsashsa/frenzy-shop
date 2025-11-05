@@ -20,28 +20,31 @@ public class TokenFilter extends OncePerRequestFilter {
     private JwtCore jwtUtils;
     private UserDetailsServiceImpl userDetailsServiceImpl;
 
+    public TokenFilter(JwtCore jwtUtils, UserDetailsServiceImpl userDetailsServiceImpl) {
+        this.jwtUtils = jwtUtils;
+        this.userDetailsServiceImpl = userDetailsServiceImpl;
+    }
 
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain)
             throws ServletException, IOException {
-        
+        if ("OPTIONS".equalsIgnoreCase(request.getMethod())) {
+            filterChain.doFilter(request, response);
+            return;
+        }
         String jwt = parseJwt(request);
         if (jwt != null) {
             String username = jwtUtils.getNameFromJwt(jwt);
-            
             UserDetails userDetails = userDetailsServiceImpl.loadUserByUsername(username);
-            UsernamePasswordAuthenticationToken authentication = 
-                new UsernamePasswordAuthenticationToken(userDetails, null, userDetails.getAuthorities());
+            UsernamePasswordAuthenticationToken authentication = new UsernamePasswordAuthenticationToken(userDetails,
+                    null, userDetails.getAuthorities());
             authentication.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
-            
             SecurityContextHolder.getContext().setAuthentication(authentication);
         }
-      
         filterChain.doFilter(request, response);
-        
     }
 
-     private String parseJwt(HttpServletRequest request) {
+    private String parseJwt(HttpServletRequest request) {
         String headerAuth = request.getHeader("Authorization");
         if (headerAuth != null && headerAuth.startsWith("Bearer ") && headerAuth.length() > 7) {
             return headerAuth.substring(7);

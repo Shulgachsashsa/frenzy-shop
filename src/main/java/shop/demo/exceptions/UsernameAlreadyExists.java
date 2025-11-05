@@ -2,6 +2,6 @@ package shop.demo.exceptions;
 
 public class UsernameAlreadyExists extends RuntimeException{
     public UsernameAlreadyExists(String username){
-        super("Username '"+username+"' already exists");
+        super("Данный пользователь с никнеймом: '"+username+"' уже существует!");
     }
 }

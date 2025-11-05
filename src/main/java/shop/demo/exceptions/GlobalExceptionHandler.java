@@ -12,9 +12,5 @@ public class GlobalExceptionHandler {
     public ResponseEntity<?> handleIncorrectPassword(IncorrectPassword ex){
         return new ResponseEntity<>(ex.getMessage(),HttpStatus.CONFLICT);
     }
-
-    @ExceptionHandler({PhoneAlreadyExists.class,UsernameAlreadyExists.class})
-    public ResponseEntity<?> handleExistsExceptions(RuntimeException ex){
-        return new ResponseEntity<>(ex.getMessage(),HttpStatus.BAD_REQUEST);
-    }
+    
 }
