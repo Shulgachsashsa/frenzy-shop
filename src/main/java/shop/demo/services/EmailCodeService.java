@@ -19,7 +19,6 @@ public class EmailCodeService {
                 .limit(6)
                 .collect(StringBuilder::new, StringBuilder::appendCodePoint, StringBuilder::append)
                 .toString();
-
         codeStorage.put(email, code);
         expirationStorage.put(email, System.currentTimeMillis() + TimeUnit.MINUTES.toMillis(10));
         return code;

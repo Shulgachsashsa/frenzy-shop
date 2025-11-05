@@ -9,7 +9,12 @@ import lombok.AllArgsConstructor;
 import shop.demo.dto.SigninRequest;
 import shop.demo.dto.SignupRequest;
 import shop.demo.entity.User;
+import shop.demo.exceptions.BusyEmailException;
 import shop.demo.exceptions.IncorrectPassword;
+import shop.demo.exceptions.InvalidCodeException;
+import shop.demo.exceptions.NotConfirmedEmailException;
+import shop.demo.exceptions.NotExistsEmailExcpetion;
+import shop.demo.exceptions.UserNotFoundException;
 import shop.demo.exceptions.UsernameAlreadyExists;
 import shop.demo.jwt.JwtCore;
 import shop.demo.repositories.UserRepository;
@@ -32,7 +37,7 @@ public class UserService {
     @Transactional
     public void sendVerificationCode(String email) {
         if (!userRepository.existsUserByEmail(email)) {
-            throw new RuntimeException("Данный email не зарегистрирован!"); // поменять
+            throw new NotExistsEmailExcpetion();
         }
         String code = emailCodeService.generateCode(email);
         emailService.sendVerificationCode(email, code);
@@ -41,10 +46,10 @@ public class UserService {
     @Transactional
     public void verifyEmail(String email, String code) {
         if (!emailCodeService.isValid(email, code)) {
-            throw new RuntimeException("Неверный код!");
+            throw new InvalidCodeException();
         }
         User user = userRepository.findByEmail(email)
-                .orElseThrow(() -> new RuntimeException("Пользователь не найден!"));
+                .orElseThrow(() -> new UserNotFoundException());
         user.setEnabled(true);
         userRepository.save(user);
         emailCodeService.invalidate(email);
@@ -56,7 +61,7 @@ public class UserService {
             throw new UsernameAlreadyExists(request.getUsername());
         }
         if (userRepository.existsUserByEmail(request.getEmail())) {
-            throw new RuntimeException("Email уже используется");
+            throw new BusyEmailException();
         }
         User user = new User();
         user.setUsername(request.getUsername());
@@ -69,16 +74,13 @@ public class UserService {
 
     public String signin(SigninRequest request) {
         User user = userRepository.findUserByUsername(request.getUsername())
-                .orElseThrow(() -> new UsernameNotFoundException("Пользователь не найден"));
-
+                .orElseThrow(() -> new UserNotFoundException());
         if (!user.isEnabled()) {
-            throw new RuntimeException("Email не подтверждён");
+            throw new NotConfirmedEmailException();
         }
-
         if (!encoder.matches(request.getPassword(), user.getPassword())) {
             throw new IncorrectPassword();
         }
-
         return jwtCore.generateToken(user);
     }
 
