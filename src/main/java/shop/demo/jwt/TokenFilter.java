@@ -17,37 +17,48 @@ import shop.demo.services.UserDetailsServiceImpl;
 
 @Component
 public class TokenFilter extends OncePerRequestFilter {
-    private JwtCore jwtUtils;
+    private JwtCore jwtCore;
     private UserDetailsServiceImpl userDetailsServiceImpl;
 
-    public TokenFilter(JwtCore jwtUtils, UserDetailsServiceImpl userDetailsServiceImpl) {
-        this.jwtUtils = jwtUtils;
+    public TokenFilter(JwtCore jwtCore, UserDetailsServiceImpl userDetailsServiceImpl) {
+        this.jwtCore = jwtCore;
         this.userDetailsServiceImpl = userDetailsServiceImpl;
     }
 
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain)
             throws ServletException, IOException {
+        
         if ("OPTIONS".equalsIgnoreCase(request.getMethod())) {
             filterChain.doFilter(request, response);
             return;
         }
+        
         String jwt = parseJwt(request);
         if (jwt != null) {
-            String username = jwtUtils.getNameFromJwt(jwt);
-            UserDetails userDetails = userDetailsServiceImpl.loadUserByUsername(username);
-            UsernamePasswordAuthenticationToken authentication = new UsernamePasswordAuthenticationToken(userDetails,
-                    null, userDetails.getAuthorities());
-            authentication.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
-            SecurityContextHolder.getContext().setAuthentication(authentication);
-        }
+            try {
+                String username = jwtCore.getNameFromJwt(jwt);
+                if (username != null) {
+                    UserDetails userDetails = userDetailsServiceImpl.loadUserByUsername(username);
+                    UsernamePasswordAuthenticationToken authentication = new UsernamePasswordAuthenticationToken(
+                        userDetails, null, userDetails.getAuthorities());
+                    authentication.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
+                    SecurityContextHolder.getContext().setAuthentication(authentication);
+                    var contextAuth = SecurityContextHolder.getContext().getAuthentication();
+                }
+            } catch (Exception e) {
+                e.printStackTrace();
+            }
+        } 
         filterChain.doFilter(request, response);
     }
 
     private String parseJwt(HttpServletRequest request) {
         String headerAuth = request.getHeader("Authorization");
+        
         if (headerAuth != null && headerAuth.startsWith("Bearer ") && headerAuth.length() > 7) {
-            return headerAuth.substring(7);
+            String token = headerAuth.substring(7);
+            return token;
         }
         return null;
     }

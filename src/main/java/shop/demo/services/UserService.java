@@ -13,7 +13,6 @@ import shop.demo.exceptions.BusyEmailException;
 import shop.demo.exceptions.IncorrectPassword;
 import shop.demo.exceptions.InvalidCodeException;
 import shop.demo.exceptions.NotConfirmedEmailException;
-import shop.demo.exceptions.NotExistsEmailExcpetion;
 import shop.demo.exceptions.UserNotFoundException;
 import shop.demo.exceptions.UsernameAlreadyExists;
 import shop.demo.jwt.JwtCore;
@@ -36,23 +35,23 @@ public class UserService {
 
     @Transactional
     public void sendVerificationCode(String email) {
-        if (!userRepository.existsUserByEmail(email)) {
-            throw new NotExistsEmailExcpetion();
-        }
         String code = emailCodeService.generateCode(email);
         emailService.sendVerificationCode(email, code);
     }
 
     @Transactional
-    public void verifyEmail(String email, String code) {
+    public String verifyEmailAndActivate(String email, String code) {
         if (!emailCodeService.isValid(email, code)) {
             throw new InvalidCodeException();
         }
+
         User user = userRepository.findByEmail(email)
                 .orElseThrow(() -> new UserNotFoundException());
+
         user.setEnabled(true);
         userRepository.save(user);
         emailCodeService.invalidate(email);
+        return jwtCore.generateToken(user);
     }
 
     @Transactional
@@ -67,21 +66,28 @@ public class UserService {
         user.setUsername(request.getUsername());
         user.setEmail(request.getEmail());
         user.setPassword(encoder.encode(request.getPassword()));
-        user.setRoleUser("ROLE_USER");
+        user.setRoleUser("USER");
         user.setEnabled(false);
-        return userRepository.save(user);
+        User savedUser = userRepository.save(user);
+        sendVerificationCode(user.getEmail());
+        return savedUser;
     }
 
     public String signin(SigninRequest request) {
         User user = userRepository.findUserByUsername(request.getUsername())
-                .orElseThrow(() -> new UserNotFoundException());
+                .orElseThrow(() -> {
+                    return new UserNotFoundException();
+                });
+
         if (!user.isEnabled()) {
             throw new NotConfirmedEmailException();
         }
+
         if (!encoder.matches(request.getPassword(), user.getPassword())) {
             throw new IncorrectPassword();
         }
-        return jwtCore.generateToken(user);
+        String token = jwtCore.generateToken(user);
+        return token;
     }
 
 }

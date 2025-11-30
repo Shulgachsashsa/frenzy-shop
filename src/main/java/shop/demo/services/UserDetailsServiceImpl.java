@@ -12,7 +12,7 @@ import shop.demo.repositories.UserRepository;
 
 @Service
 public class UserDetailsServiceImpl implements UserDetailsService {
- 
+
     private UserRepository userRepository;
 
     public UserDetailsServiceImpl(UserRepository userRepository) {
@@ -21,17 +21,17 @@ public class UserDetailsServiceImpl implements UserDetailsService {
 
     @Override
     public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
-        User user = userRepository.findUserByUsername(username).orElseThrow
-            (() -> new UserNotFoundException(username));
+        User user = userRepository.findUserByUsername(username).orElseThrow(() -> new UserNotFoundException(username));
         if (!user.isEnabled()) {
             throw new NotConfirmedEmailException();
         }
+
         return org.springframework.security.core.userdetails.User.builder()
                 .username(user.getUsername())
                 .password(user.getPassword())
-                .authorities(user.getRoleUser())
+                .roles(user.getRoleUser())
                 .disabled(!user.isEnabled())
                 .build();
     }
-    
+
 }
