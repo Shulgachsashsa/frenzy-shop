@@ -31,4 +31,5 @@ public class ProductsQuantity {
 
     @OneToMany(mappedBy = "productsQuantity", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
     private List<OrderItem> orderItems = new ArrayList<>();
+
 }

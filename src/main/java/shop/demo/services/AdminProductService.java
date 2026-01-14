@@ -8,8 +8,6 @@ import shop.demo.dto.*;
 import shop.demo.entity.*;
 import shop.demo.repositories.*;
 
-import java.time.LocalDateTime;
-
 @Service
 @AllArgsConstructor
 @Transactional
@@ -59,8 +57,6 @@ public class AdminProductService {
         ProductImage productImage = new ProductImage();
         productImage.setProduct(product);
         productImage.setMinioFileName(request.getMinioFileName());
-        productImage.setUploadDate(LocalDateTime.now());
-        productImage.setIsPrimary(false);
         return productImageRepository.save(productImage);
     }
 

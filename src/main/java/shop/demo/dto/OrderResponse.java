@@ -11,8 +11,7 @@ public class OrderResponse {
     private BigDecimal totalPrice;
     private String stateOfOrder;
     private LocalDateTime createdAt;
-    private String customerName;
-    private String customerEmail;
-    private String customerPhone;
-    private List<OrderItemResponse> items;
+    private String username;
+    private String email;
+    private List<OrderItemResponse> orderItems;
 }

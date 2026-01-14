@@ -54,6 +54,7 @@ public class SecurityConfig {
                         .requestMatchers("/api/files/upload/image/**").hasRole("ADMIN") // только админ
                         .requestMatchers("/api/admin/**").hasRole("ADMIN") // только админ
                         .requestMatchers("/api/cart/**").authenticated() //авторизованны 
+                        .requestMatchers("/api/orders/**").authenticated()
                         .anyRequest().authenticated()) // всё остальное — только авторизованным
                 .addFilterBefore(tokenFilter, UsernamePasswordAuthenticationFilter.class);
         return http.build();

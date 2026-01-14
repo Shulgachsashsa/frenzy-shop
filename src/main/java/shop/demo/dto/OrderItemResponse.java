@@ -5,11 +5,10 @@ import lombok.Data;
 
 @Data
 public class OrderItemResponse {
-    private Long orderItemId;
-    private Integer quantity;
+    private Long productId;
     private String productName;
-    private String productBrand;
+    private Integer quantity;
+    private BigDecimal price;
     private String color;
     private String size;
-    private BigDecimal price;
 }

@@ -18,4 +18,5 @@ public interface OrderRepository extends JpaRepository<Order, Long> {
     
     @Query("SELECT o FROM Order o LEFT JOIN FETCH o.user LEFT JOIN FETCH o.orderItems i LEFT JOIN FETCH i.productsQuantity pq LEFT JOIN FETCH pq.generalProduct gp LEFT JOIN FETCH gp.product WHERE o.orderId = :orderId")
     Optional<Order> findByIdWithUserAndItems(@Param("orderId") Long orderId);
+
 }

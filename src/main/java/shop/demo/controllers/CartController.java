@@ -31,7 +31,6 @@ public class CartController {
         return ResponseEntity.ok(cart);
     }
 
-    // CartController.java
     @PostMapping("/add")
     public ResponseEntity<?> addToCart(@RequestBody AddToCartRequest request,
             Authentication authentication) {
