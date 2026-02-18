@@ -1,5 +1,8 @@
 package shop.demo.entity;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -20,7 +23,7 @@ public class User {
     @Column(name="user_id")
     private Long id;
 
-    @Column(name = "username", nullable = false, length = 20)
+    @Column(name = "username", nullable = false, length = 80)
     private String username;
 
     @Column(name = "email", nullable = false, length = 40)
@@ -35,4 +38,9 @@ public class User {
     @Column(name = "enabled", nullable = false)
     private boolean enabled = false;
 
+    @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+    private List<Cart> carts = new ArrayList<>();
+
+    @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+    private List<Order> orders = new ArrayList<>();   
 }

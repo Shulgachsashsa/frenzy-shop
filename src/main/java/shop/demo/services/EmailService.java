@@ -16,6 +16,7 @@ import shop.demo.exceptions.FailedSendMail;
 @RequiredArgsConstructor
 public class EmailService {
     private final JavaMailSender mailSender;
+
     public void sendVerificationCode(String to, String code) {
         try {
             MimeMessage message = mailSender.createMimeMessage();
@@ -24,6 +25,7 @@ public class EmailService {
             helper.setTo(to);
             helper.setSubject("Подтверждение email");
             helper.setText("Ваш код подтверждения: " + code);
+            System.out.println(message);
             mailSender.send(message);
         } catch (MailException | UnsupportedEncodingException | MessagingException e) {
             throw new FailedSendMail();

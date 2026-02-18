@@ -41,13 +41,21 @@ public class SecurityConfig {
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         http
                 .csrf(AbstractHttpConfigurer::disable)
-                .cors(cors -> {})
+                .cors(cors -> {
+                })
                 .exceptionHandling(exceptions -> exceptions
                         .authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)))
                 .sessionManagement(session -> session
                         .sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(authorize -> authorize
-                        .anyRequest().permitAll())
+                        .requestMatchers("/auth/**").permitAll() // разрешаем всем
+                        .requestMatchers("/api/files/download/**").permitAll() // разрешаем всем
+                        .requestMatchers("/api/products/**").permitAll() // разрешаем всем
+                        .requestMatchers("/api/files/upload/image/**").hasRole("ADMIN") // только админ
+                        .requestMatchers("/api/admin/**").hasRole("ADMIN") // только админ
+                        .requestMatchers("/api/cart/**").authenticated() //авторизованны 
+                        .requestMatchers("/api/orders/**").authenticated()
+                        .anyRequest().authenticated()) // всё остальное — только авторизованным
                 .addFilterBefore(tokenFilter, UsernamePasswordAuthenticationFilter.class);
         return http.build();
     }
